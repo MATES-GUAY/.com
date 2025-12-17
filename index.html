@@ -1,0 +1,3783 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mates Guay</title>
+    <!-- Firebase CDNs -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4CAF50;
+            --primary-dark: #388E3C;
+            --secondary: #FF9800;
+            --light: #F5F5F5;
+            --dark: #333333;
+            --gray: #757575;
+            --white: #FFFFFF;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --radius: 8px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            line-height: 1.6;
+            color: var(--dark);
+            background-color: var(--white);
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--white);
+            box-shadow: var(--shadow);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 1000;
+            transition: var(--transition);
+        }
+
+        header.scrolled {
+            padding: 5px 0;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+
+        .logo {
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-img {
+            position: relative;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            border: 2px solid var(--primary);
+        }
+
+        .logo-img img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 50%;
+            padding: 5px;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        .logo-img img.loaded {
+            opacity: 1;
+        }
+
+        #storeNameHeader {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary);
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--primary);
+            transition: var(--transition);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .cart-btn, .admin-btn {
+            background-color: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 10px 20px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+        }
+
+        .cart-btn:hover, .admin-btn:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .cart-count {
+            background-color: var(--secondary);
+            color: var(--white);
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            margin-left: 5px;
+        }
+
+        .hamburger {
+            display: none;
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: var(--primary);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)), url('https://images.unsplash.com/photo-1545243421-89e5c9b6d12c?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+            color: var(--white);
+            padding: 150px 0 100px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            font-family: 'Montserrat', sans-serif;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 800px;
+            margin: 0 auto 30px;
+            opacity: 0.9;
+        }
+
+        .hero-btns {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary, .btn-secondary {
+            padding: 12px 30px;
+            border-radius: var(--radius);
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--white);
+            border: 2px solid var(--white);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--white);
+            color: var(--dark);
+        }
+
+        /* Products Section */
+        .products-section {
+            padding: 80px 0;
+            background-color: var(--light);
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .section-title h2 {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .products-filter {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 10px 25px;
+            background-color: var(--white);
+            border: 2px solid var(--primary);
+            color: var(--primary);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background-color: var(--primary);
+            color: var(--white);
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .product-card {
+            background-color: var(--white);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .product-img {
+            position: relative;
+            width: 100%;
+            height: 200px;
+            background-color: var(--light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .product-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+            opacity: 0;
+        }
+
+        .product-img img.loaded {
+            opacity: 1;
+        }
+
+        .product-card:hover .product-img img {
+            transform: scale(1.05);
+        }
+
+        .product-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background-color: var(--secondary);
+            color: var(--white);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            z-index: 2;
+        }
+
+        .product-info {
+            padding: 20px;
+        }
+
+        .product-info h3 {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        .product-info p {
+            color: var(--gray);
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+
+        .product-price {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .add-to-cart {
+            background-color: var(--primary);
+            color: var(--white);
+            border: none;
+            padding: 8px 15px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: var(--transition);
+        }
+
+        .add-to-cart:hover {
+            background-color: var(--primary-dark);
+        }
+
+        /* Cart Modal */
+        .cart-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            z-index: 2000;
+            display: none;
+        }
+
+        .cart-overlay.active {
+            display: block;
+        }
+
+        .cart-modal {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 400px;
+            height: 100%;
+            background-color: var(--white);
+            z-index: 2001;
+            transform: translateX(100%);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-modal.active {
+            transform: translateX(0);
+        }
+
+        .cart-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cart-header h3 {
+            color: var(--primary);
+        }
+
+        .close-cart {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 15px;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--light);
+        }
+
+        .cart-item-img {
+            position: relative;
+            width: 70px;
+            height: 70px;
+            background-color: var(--light);
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .cart-item-img img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: var(--radius);
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        .cart-item-img img.loaded {
+            opacity: 1;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-info h4 {
+            margin-bottom: 5px;
+        }
+
+        .cart-item-price {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .cart-summary {
+            padding: 20px;
+            border-top: 1px solid var(--light);
+        }
+
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--dark);
+        }
+
+        .checkout-btn {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--primary);
+            color: var(--white);
+            border: none;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .checkout-btn:hover {
+            background-color: var(--primary-dark);
+        }
+
+        /* Admin Login */
+        .admin-login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+            z-index: 3000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .admin-login-overlay.active {
+            display: flex;
+        }
+
+        .admin-login-box {
+            background-color: var(--white);
+            padding: 40px;
+            border-radius: var(--radius);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .admin-login-box h3 {
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .admin-login-box input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid var(--light);
+            border-radius: var(--radius);
+        }
+
+        .admin-panel {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 100%;
+            max-width: 800px;
+            height: 100%;
+            background-color: var(--white);
+            z-index: 3001;
+            transform: translateX(100%);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .admin-panel.active {
+            transform: translateX(0);
+        }
+
+        .admin-header {
+            padding: 20px;
+            background-color: var(--primary);
+            color: var(--white);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-tabs {
+            display: flex;
+            background-color: var(--light);
+            border-bottom: 1px solid var(--light);
+        }
+
+        .admin-tab {
+            padding: 15px 25px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        .admin-tab.active {
+            background-color: var(--white);
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .admin-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: none;
+        }
+
+        .admin-content.active {
+            display: block;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .nav-links {
+                position: fixed;
+                top: 80px;
+                left: 0;
+                width: 100%;
+                background-color: var(--white);
+                flex-direction: column;
+                padding: 20px;
+                box-shadow: var(--shadow);
+                transform: translateY(-100%);
+                opacity: 0;
+                visibility: hidden;
+                transition: var(--transition);
+                z-index: 999;
+            }
+
+            .nav-links.active {
+                transform: translateY(0);
+                opacity: 1;
+                visibility: visible;
+            }
+
+            .hamburger {
+                display: block;
+            }
+
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+
+            .cart-modal {
+                width: 100%;
+                max-width: 400px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero {
+                padding: 120px 0 80px;
+            }
+
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+
+            .hero p {
+                font-size: 1rem;
+            }
+
+            .section-title h2 {
+                font-size: 2rem;
+            }
+
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+
+            .product-img {
+                height: 180px;
+            }
+        }
+
+        /* Back to top */
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background-color: var(--primary);
+            color: var(--white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            opacity: 0;
+            visibility: hidden;
+            transition: var(--transition);
+            z-index: 999;
+        }
+
+        .back-to-top.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .back-to-top:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-5px);
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background-color: var(--primary);
+            color: var(--white);
+            padding: 15px 30px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            z-index: 2000;
+            transition: var(--transition);
+        }
+
+        .notification.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: var(--radius);
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .form-group textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn-save, .btn-cancel, .btn-delete {
+            padding: 12px 30px;
+            border-radius: var(--radius);
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-save {
+            background-color: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-save:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-cancel {
+            background-color: var(--light);
+            color: var(--dark);
+        }
+
+        .btn-cancel:hover {
+            background-color: #e0e0e0;
+        }
+
+        .btn-delete {
+            background-color: #f44336;
+            color: var(--white);
+        }
+
+        .btn-delete:hover {
+            background-color: #d32f2f;
+        }
+
+        /* Admin Products List */
+        .admin-products-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .admin-product-card {
+            background-color: var(--light);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .admin-product-card h4 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .admin-product-img {
+            position: relative;
+            width: 100%;
+            height: 150px;
+            background-color: var(--white);
+            border-radius: var(--radius);
+            margin-bottom: 15px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .admin-product-img img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        .admin-product-img img.loaded {
+            opacity: 1;
+        }
+
+        .admin-product-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-edit, .btn-delete-small {
+            padding: 8px 15px;
+            border-radius: var(--radius);
+            border: none;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-edit {
+            background-color: var(--primary);
+            color: var(--white);
+        }
+
+        .btn-edit:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-delete-small {
+            background-color: #f44336;
+            color: var(--white);
+        }
+
+        .btn-delete-small:hover {
+            background-color: #d32f2f;
+        }
+
+        /* Image Uploader */
+        .imgbb-uploader {
+            background-color: var(--light);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .upload-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .upload-tab {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: var(--dark);
+            position: relative;
+        }
+
+        .upload-tab.active {
+            color: var(--primary);
+        }
+
+        .upload-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background-color: var(--primary);
+        }
+
+        .upload-tab-content {
+            display: none;
+        }
+
+        .upload-tab-content.active {
+            display: block;
+        }
+
+        .file-upload-area {
+            border: 2px dashed var(--primary);
+            border-radius: var(--radius);
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .file-upload-area:hover {
+            background-color: rgba(76, 175, 80, 0.1);
+        }
+
+        .camera-container {
+            text-align: center;
+        }
+
+        #cameraVideo, #cameraPreview {
+            width: 100%;
+            max-width: 400px;
+            border-radius: var(--radius);
+            margin: 0 auto 20px;
+            display: block;
+        }
+
+        .camera-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            margin: 20px 0;
+            display: none;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background-color: var(--light);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--primary);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* About Section */
+        .about-section {
+            padding: 80px 0;
+        }
+
+        .about-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            align-items: center;
+        }
+
+        .about-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-number {
+            display: block;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        /* Reviews Section */
+        .reviews-section {
+            padding: 80px 0;
+            background-color: var(--light);
+        }
+
+        .reviews-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .review-card {
+            background-color: var(--white);
+            padding: 25px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .review-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .review-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: var(--light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+        }
+
+        .review-info h4 {
+            margin-bottom: 5px;
+        }
+
+        .review-date {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        .stars {
+            color: #FFD700;
+            margin-bottom: 15px;
+        }
+
+        /* Contact Section */
+        .contact-section {
+            padding: 80px 0;
+        }
+
+        .contact-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+        }
+
+        .contact-info h3 {
+            color: var(--primary);
+            margin-bottom: 30px;
+        }
+
+        .contact-item {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 30px;
+            align-items: flex-start;
+        }
+
+        .contact-icon {
+            width: 50px;
+            height: 50px;
+            background-color: var(--light);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+
+        .whatsapp-contact-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background-color: #25D366;
+            color: white;
+            padding: 12px 25px;
+            border-radius: var(--radius);
+            text-decoration: none;
+            font-weight: 500;
+            margin-top: 10px;
+            transition: var(--transition);
+        }
+
+        .whatsapp-contact-btn:hover {
+            background-color: #128C7E;
+            transform: translateY(-2px);
+        }
+
+        .contact-form input,
+        .contact-form textarea,
+        .contact-form select {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+            border-radius: var(--radius);
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .contact-form button {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--primary);
+            color: var(--white);
+            border: none;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .contact-form button:hover {
+            background-color: var(--primary-dark);
+        }
+
+        /* Map Section */
+        .map-section {
+            padding: 0 0 80px;
+        }
+
+        .map-container {
+            width: 100%;
+            height: 400px;
+            background-color: var(--light);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        .map-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray);
+            text-align: center;
+        }
+
+        .map-placeholder i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+
+        .map-button {
+            margin-top: 20px;
+            padding: 12px 30px;
+            background-color: var(--primary);
+            color: var(--white);
+            border: none;
+            border-radius: var(--radius);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: var(--transition);
+        }
+
+        .map-button:hover {
+            background-color: var(--primary-dark);
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--dark);
+            color: var(--white);
+            padding: 60px 0 30px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        .footer-column h3 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .footer-links a {
+            color: var(--light);
+            text-decoration: none;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .footer-links a:hover {
+            color: var(--primary);
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .social-icon {
+            width: 40px;
+            height: 40px;
+            background-color: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .social-icon:hover {
+            background-color: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            color: rgba(255,255,255,0.7);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Footer */
+        @media (max-width: 992px) {
+            .footer-content {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 576px) {
+            .footer-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .contact-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .about-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .hero-btns {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .about-stats {
+                flex-direction: column;
+                gap: 20px;
+            }
+        }
+
+        /* Loading State */
+        .firebase-loading {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .firebase-loading i {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Color Palettes */
+        .color-palettes {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .color-palette {
+            border: 2px solid transparent;
+            border-radius: var(--radius);
+            overflow: hidden;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .color-palette.active {
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        .color-swatch {
+            height: 40px;
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            color: white;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .color-name {
+            padding: 15px;
+            background-color: var(--light);
+            text-align: center;
+            font-weight: 500;
+        }
+
+        /* ==================== OPTIMIZACIONES DE IMAGENES ==================== */
+
+        /* Placeholder para imágenes en carga */
+        .image-placeholder {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: inherit;
+            z-index: 1;
+        }
+
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Optimización para móviles en admin */
+        @media (max-width: 768px) {
+            .admin-product-img {
+                height: 120px !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Panel de Administración -->
+    <div class="admin-login-overlay" id="adminLoginOverlay">
+        <div class="admin-login-box">
+            <h3><i class="fas fa-user-cog"></i> Acceso Dueño</h3>
+            <p>Ingresa la contraseña para acceder al panel de administración</p>
+            <!-- CAMBIO AQUÍ: Se quitó la contraseña pre-escrita -->
+            <input type="password" id="adminPassword" placeholder="Contraseña">
+            <button class="btn-save" id="adminLoginBtn" style="width: 100%;">
+                <i class="fas fa-sign-in-alt"></i> Ingresar
+            </button>
+        </div>
+    </div>
+
+    <div class="admin-panel" id="adminPanel">
+        <div class="admin-header">
+            <h3><i class="fas fa-cogs"></i> Panel de Administración</h3>
+            <button class="close-cart" id="closeAdmin">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="admin-tabs">
+            <button class="admin-tab active" data-tab="products">
+                <i class="fas fa-box"></i> Productos
+            </button>
+            <button class="admin-tab" data-tab="add-product">
+                <i class="fas fa-plus-circle"></i> Agregar Producto
+            </button>
+            <button class="admin-tab" data-tab="logo">
+                <i class="fas fa-image"></i> Logo
+            </button>
+            <button class="admin-tab" data-tab="store-info">
+                <i class="fas fa-store"></i> Info Tienda
+            </button>
+            <button class="admin-tab" data-tab="colors">
+                <i class="fas fa-palette"></i> Colores
+            </button>
+        </div>
+        
+        <!-- Pestaña Productos -->
+        <div class="admin-content active" id="products-tab">
+            <h4>Lista de Productos</h4>
+            <p>Gestiona tus productos existentes.</p>
+            <div class="admin-products-list" id="adminProductsList">
+                <div class="firebase-loading">
+                    <i class="fas fa-spinner"></i>
+                    <p>Cargando productos...</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Pestaña Agregar Producto -->
+        <div class="admin-content" id="add-product-tab">
+            <h4 id="formTitle">Agregar Nuevo Producto</h4>
+            <form id="addProductForm">
+                <div class="form-group">
+                    <label for="productName">Nombre del Producto</label>
+                    <input type="text" id="productName" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="productDescription">Descripción</label>
+                    <textarea id="productDescription"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="productPrice">Precio ($)</label>
+                    <input type="number" id="productPrice" step="0.01" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="productCategory">Categoría</label>
+                    <select id="productCategory" required>
+                        <option value="mates">Mates</option>
+                        <option value="kits">Kits</option>
+                        <option value="accesorios">Accesorios</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="productBadge">Etiqueta (Opcional)</label>
+                    <input type="text" id="productBadge" placeholder="Ej: Nuevo, Oferta, etc.">
+                </div>
+                
+                <div class="form-group">
+                    <label for="productStock">Stock (Opcional)</label>
+                    <input type="number" id="productStock" value="0">
+                </div>
+                
+                <div class="form-group">
+                    <label>Imagen del Producto</label>
+                    <div class="imgbb-uploader">
+                        <div class="upload-tabs">
+                            <button type="button" class="upload-tab active" data-tab="url">URL</button>
+                            <button type="button" class="upload-tab" data-tab="file">Subir Archivo</button>
+                            <button type="button" class="upload-tab" data-tab="camera">Cámara</button>
+                        </div>
+                        
+                        <!-- URL Tab -->
+                        <div class="upload-tab-content active" id="url-tab">
+                            <input type="text" id="productImage" placeholder="https://ejemplo.com/imagen.jpg">
+                            <div style="margin-top: 10px; text-align: center;">
+                                <div id="imagePreview" style="width: 150px; height: 150px; margin: 0 auto 15px; background-color: var(--light); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                                    <i class="fas fa-image" style="font-size: 2rem; color: #ddd;"></i>
+                                </div>
+                                <button type="button" class="btn-save" onclick="updateProductImagePreview(document.getElementById('productImage').value)">
+                                    <i class="fas fa-eye"></i> Vista Previa
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- File Upload Tab -->
+                        <div class="upload-tab-content" id="file-tab">
+                            <div class="file-upload-area" id="fileUploadArea">
+                                <i class="fas fa-cloud-upload-alt" style="font-size: 3rem; color: var(--primary); margin-bottom: 15px;"></i>
+                                <p>Haz clic o arrastra una imagen aquí</p>
+                                <p style="font-size: 0.9rem; color: var(--gray); margin-top: 10px;">Tamaño máximo: 10MB</p>
+                                <input type="file" id="imgbbFileInput" accept="image/*" style="display: none;">
+                            </div>
+                            <div class="progress-container" id="imgbbProgressContainer">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="imgbbProgressBar"></div>
+                                </div>
+                                <p style="text-align: center; margin-top: 5px; font-size: 0.9rem;">Subiendo...</p>
+                            </div>
+                            <input type="text" id="imgbbUrl" placeholder="URL de ImgBB aparecerá aquí" readonly style="margin-top: 15px;">
+                            <div id="imgbbPreview" style="display: none; margin-top: 15px; text-align: center;">
+                                <div style="width: 150px; height: 150px; margin: 0 auto 15px; background-color: var(--light); border-radius: var(--radius); overflow: hidden;">
+                                    <img id="imgbbPreviewImage" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                                </div>
+                                <button type="button" class="btn-save" id="copyImgbbUrl" style="margin-top: 10px;">
+                                    <i class="fas fa-copy"></i> Copiar URL
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Camera Tab -->
+                        <div class="upload-tab-content" id="camera-tab">
+                            <div class="camera-container">
+                                <video id="cameraVideo" autoplay style="display: none;"></video>
+                                <img id="cameraPreview" style="display: none;"></canvas>
+                                
+                                <div class="camera-buttons">
+                                    <button type="button" class="btn-save" id="startCamera">
+                                        <i class="fas fa-camera"></i> Activar Cámara
+                                    </button>
+                                    <button type="button" class="btn-save" id="takePhoto" style="display: none;">
+                                        <i class="fas fa-camera"></i> Tomar Foto
+                                    </button>
+                                    <button type="button" class="btn-cancel" id="retakePhoto" style="display: none;">
+                                        <i class="fas fa-redo"></i> Volver a Tomar
+                                    </button>
+                                    <button type="button" class="btn-save" id="usePhoto" style="display: none;">
+                                        <i class="fas fa-check"></i> Usar Foto
+                                    </button>
+                                    <button type="button" class="btn-delete" id="stopCamera" style="display: none;">
+                                        <i class="fas fa-stop"></i> Detener Cámara
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="submit" class="btn-save" id="submitProductBtn">
+                        <i class="fas fa-save"></i> Guardar Producto
+                    </button>
+                    <button type="button" class="btn-cancel" id="cancelEditBtn" style="display: none;">
+                        <i class="fas fa-times"></i> Cancelar Edición
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Pestaña Logo -->
+        <div class="admin-content" id="logo-tab">
+            <h4>Logo de la Tienda</h4>
+            <p>Sube o actualiza el logo de tu tienda.</p>
+            
+            <div class="form-group">
+                <label>Logo Actual</label>
+                <div id="currentLogoPreview" style="width: 150px; height: 150px; background-color: var(--light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; overflow: hidden; border: 2px solid var(--primary);">
+                    <i class="fas fa-image" style="font-size: 3rem; color: #ddd;"></i>
+                </div>
+            </div>
+            
+            <div class="imgbb-uploader">
+                <div class="upload-tabs">
+                    <button type="button" class="upload-tab active" data-tab="logo-url">URL</button>
+                    <button type="button" class="upload-tab" data-tab="logo-file">Subir Archivo</button>
+                </div>
+                
+                <!-- URL Tab -->
+                <div class="upload-tab-content active" id="logo-url-tab">
+                    <input type="text" id="manualLogoUrl" placeholder="https://ejemplo.com/logo.png">
+                    <button type="button" class="btn-save" id="loadLogoUrl" style="margin-top: 10px; width: 100%;">
+                        <i class="fas fa-download"></i> Cargar URL
+                    </button>
+                </div>
+                
+                <!-- File Upload Tab -->
+                <div class="upload-tab-content" id="logo-file-tab">
+                    <div class="file-upload-area" id="logoFileUploadArea">
+                        <i class="fas fa-cloud-upload-alt" style="font-size: 3rem; color: var(--primary); margin-bottom: 15px;"></i>
+                        <p>Haz clic o arrastra el logo aquí</p>
+                        <p style="font-size: 0.9rem; color: var(--gray); margin-top: 10px;">Tamaño máximo: 10MB</p>
+                        <input type="file" id="logoImgbbFileInput" accept="image/*" style="display: none;">
+                    </div>
+                    <div class="progress-container" id="logoImgbbProgressContainer">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="logoImgbbProgressBar"></div>
+                        </div>
+                        <p style="text-align: center; margin-top: 5px; font-size: 0.9rem;">Subiendo...</p>
+                    </div>
+                    <input type="text" id="logoImgbbUrl" placeholder="URL de ImgBB aparecerá aquí" readonly style="margin-top: 15px;">
+                    <div id="logoImgbbPreview" style="display: none; margin-top: 15px; text-align: center;">
+                        <div style="width: 150px; height: 150px; margin: 0 auto 15px; background-color: var(--light); border-radius: 50%; overflow: hidden; border: 2px solid var(--primary);">
+                            <img id="logoImgbbPreviewImage" style="max-width: 100%; max-height: 100%; object-fit: contain;">
+                        </div>
+                        <button type="button" class="btn-save" id="logoCopyImgbbUrl" style="margin-top: 10px;">
+                            <i class="fas fa-copy"></i> Copiar URL
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <button type="button" class="btn-save" id="saveLogoBtn">
+                    <i class="fas fa-save"></i> Guardar Logo
+                </button>
+                <button type="button" class="btn-delete" id="removeLogoBtn">
+                    <i class="fas fa-trash"></i> Eliminar Logo
+                </button>
+            </div>
+        </div>
+        
+        <!-- Pestaña Información de Tienda -->
+        <div class="admin-content" id="store-info-tab">
+            <h4>Información de la Tienda</h4>
+            <p>Actualiza la información de contacto y descripción de tu tienda.</p>
+            
+            <form>
+                <div class="form-group">
+                    <label for="storeName">Nombre de la Tienda</label>
+                    <input type="text" id="storeName" value="Mates Guay">
+                </div>
+                
+                <div class="form-group">
+                    <label for="storeDescription">Descripción de la Tienda</label>
+                    <textarea id="storeDescription">En Mates Guay, ubicados en el corazón de Gualeguay, Entre Ríos, nos dedicamos a la elaboración y venta de mates artesanales de la más alta calidad. Cada pieza es única y está hecha con dedicación y amor por esta tradición argentina.</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="storeAddress">Dirección</label>
+                    <input type="text" id="storeAddress" value="San Lorenzo 221, Gualeguay, Entre Ríos">
+                </div>
+                
+                <div class="form-group">
+                    <label for="storePhone">Teléfono</label>
+                    <input type="text" id="storePhone" value="3444 445991">
+                </div>
+                
+                <div class="form-group">
+                    <label for="storeWhatsapp">WhatsApp (con código de país)</label>
+                    <input type="text" id="storeWhatsapp" value="5493444445991">
+                </div>
+                
+                <div class="form-group">
+                    <label for="storeEmail">Email</label>
+                    <input type="email" id="storeEmail" value="Guaymates@gmail.com">
+                </div>
+                
+                <div class="form-group">
+                    <label for="storeHours">Horarios de Atención</label>
+                    <input type="text" id="storeHours" value="9:30 a 12:30 / 17:00 a 21:00">
+                </div>
+                
+                <button type="button" class="btn-save" id="saveStoreInfo" style="width: 100%;">
+                    <i class="fas fa-save"></i> Guardar Información
+                </button>
+            </form>
+        </div>
+        
+        <!-- Pestaña Colores -->
+        <div class="admin-content" id="colors-tab">
+            <h4>Personaliza los Colores</h4>
+            <p>Selecciona una paleta de colores para personalizar la apariencia de tu tienda.</p>
+            
+            <div class="color-palettes">
+                <!-- Paleta Verde (por defecto) -->
+                <div class="color-palette active" data-palette="green">
+                    <div class="color-swatch" style="background-color: #4CAF50;">Primario</div>
+                    <div class="color-swatch" style="background-color: #388E3C;">Primario Oscuro</div>
+                    <div class="color-swatch" style="background-color: #FF9800;">Secundario</div>
+                    <div class="color-name">Verde Natural</div>
+                </div>
+                
+                <!-- Paleta Azul -->
+                <div class="color-palette" data-palette="blue">
+                    <div class="color-swatch" style="background-color: #2196F3;">Primario</div>
+                    <div class="color-swatch" style="background-color: #1976D2;">Primario Oscuro</div>
+                    <div class="color-swatch" style="background-color: #FF9800;">Secundario</div>
+                    <div class="color-name">Azul Mate</div>
+                </div>
+                
+                <!-- Paleta Rojo -->
+                <div class="color-palette" data-palette="red">
+                    <div class="color-swatch" style="background-color: #F44336;">Primario</div>
+                    <div class="color-swatch" style="background-color: #D32F2F;">Primario Oscuro</div>
+                    <div class="color-swatch" style="background-color: #FFC107;">Secundario</div>
+                    <div class="color-name">Rojo Pasión</div>
+                </div>
+                
+                <!-- Paleta Púrpura -->
+                <div class="color-palette" data-palette="purple">
+                    <div class="color-swatch" style="background-color: #9C27B0;">Primario</div>
+                    <div class="color-swatch" style="background-color: #7B1FA2;">Primario Oscuro</div>
+                    <div class="color-swatch" style="background-color: #00BCD4;">Secundario</div>
+                    <div class="color-name">Púrpura Elegante</div>
+                </div>
+                
+                <!-- Paleta Café -->
+                <div class="color-palette" data-palette="brown">
+                    <div class="color-swatch" style="background-color: #795548;">Primario</div>
+                    <div class="color-swatch" style="background-color: #5D4037;">Primario Oscuro</div>
+                    <div class="color-swatch" style="background-color: #FF9800;">Secundario</div>
+                    <div class="color-name">Café Tradicional</div>
+                </div>
+                
+                <!-- Paleta Naranja -->
+                <div class="color-palette" data-palette="orange">
+                    <div class="color-swatch" style="background-color: #FF9800;">Primario</div>
+                    <div class="color-swatch" style="background-color: #F57C00;">Primario Oscuro</div>
+                    <div class="color-swatch" style="background-color: #4CAF50;">Secundario</div>
+                    <div class="color-name">Naranja Energía</div>
+                </div>
+            </div>
+            
+            <button type="button" class="btn-save" id="saveColorsBtn" style="width: 100%; margin-top: 20px;">
+                <i class="fas fa-check"></i> Aplicar Colores Seleccionados
+            </button>
+        </div>
+    </div>
+
+    <!-- Header y Navegación -->
+    <header>
+        <div class="container">
+            <nav class="navbar">
+                <a href="#" class="logo">
+                    <div class="logo-container">
+                        <div class="logo-img">
+                            <div class="image-placeholder" style="border-radius: 50%;"></div>
+                            <i class="fas fa-mug-hot" id="logoIcon" style="font-size: 3.5rem; color: var(--primary); position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 2;"></i>
+                        </div>
+                        <span id="storeNameHeader">Mates Guay</span>
+                    </div>
+                </a>
+                
+                <div class="hamburger" id="hamburger">
+                    <i class="fas fa-bars"></i>
+                </div>
+                
+                <div class="nav-links" id="navLinks">
+                    <a href="#inicio">Inicio</a>
+                    <a href="#productos">Productos</a>
+                    <a href="#nosotros">Nosotros</a>
+                    <a href="#reseñas">Reseñas</a>
+                    <a href="#contacto">Contacto</a>
+                </div>
+                
+                <div class="nav-actions">
+                    <button class="cart-btn" id="cartBtn">
+                        <i class="fas fa-shopping-cart"></i> Carrito
+                        <span class="cart-count" id="cartCount">0</span>
+                    </button>
+                    <button class="admin-btn" id="adminAccessBtn">
+                        <i class="fas fa-user-cog"></i> Dueño
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Modal Carrito -->
+    <div class="cart-overlay" id="cartOverlay"></div>
+    <div class="cart-modal" id="cartModal">
+        <div class="cart-header">
+            <h3>Tu Carrito</h3>
+            <button class="close-cart" id="closeCart">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="cart-items" id="cartItems">
+            <p class="empty-cart-message" id="emptyCartMessage">Tu carrito está vacío</p>
+        </div>
+        
+        <div class="cart-summary">
+            <div class="cart-total">
+                <span>Total:</span>
+                <span id="cartTotal">$0</span>
+            </div>
+            <button class="checkout-btn" id="checkoutBtn">Finalizar Compra por WhatsApp</button>
+        </div>
+    </div>
+
+    <!-- Sección Hero -->
+    <section class="hero" id="inicio">
+        <div class="container">
+            <h1 id="heroTitle">Mates Guay: Calidad y Tradición en Cada Sorbo</h1>
+            <p id="heroDescription">Descubre nuestra exclusiva colección de mates artesanales, bombillas y accesorios en Gualeguay, Entre Ríos. Calidad premium y diseño único para los verdaderos amantes del mate.</p>
+            
+            <div class="hero-btns">
+                <a href="#productos" class="btn-primary">Ver Productos</a>
+                <a href="#contacto" class="btn-secondary">Contactar Ahora</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección Productos -->
+    <section class="products-section" id="productos">
+        <div class="container">
+            <div class="section-title">
+                <h2>Nuestros Mates Destacados</h2>
+                <p>Selección de nuestros mates más populares, elaborados con materiales de primera calidad y diseño único.</p>
+            </div>
+            
+            <div class="products-filter">
+                <button class="filter-btn active" data-filter="all">Todos</button>
+                <button class="filter-btn" data-filter="mates">Mates</button>
+                <button class="filter-btn" data-filter="kits">Kits</button>
+                <button class="filter-btn" data-filter="accesorios">Accesorios</button>
+            </div>
+            
+            <div class="products-grid" id="productsGrid">
+                <div class="firebase-loading">
+                    <i class="fas fa-spinner"></i>
+                    <p>Cargando productos desde Firebase...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección Nosotros -->
+    <section class="about-section" id="nosotros">
+        <div class="container">
+            <div class="section-title">
+                <h2>Sobre <span id="storeNameAbout">Mates Guay</span></h2>
+                <p id="aboutSubtitle">Conoce nuestra historia y pasión por el mate</p>
+            </div>
+            
+            <div class="about-content">
+                <div class="about-text">
+                    <h3>Tu tienda de mates en Gualeguay</h3>
+                    <p id="storeDescription">En Mates Guay, ubicados en el corazón de Gualeguay, Entre Ríos, nos dedicamos a la elaboración y venta de mates artesanales de la más alta calidad. Cada pieza es única y está hecha con dedicación y amor por esta tradición argentina.</p>
+                    
+                    <div class="about-stats">
+                        <div class="stat">
+                            <span class="stat-number">10+</span>
+                            <span class="stat-label">Años de experiencia</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">500+</span>
+                            <span class="stat-label">Clientes satisfechos</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">100%</span>
+                            <span class="stat-label">Artesanal</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="about-image">
+                    <div style="background-color: var(--primary); height: 100%; display: flex; align-items: center; justify-content: center; color: white; padding: 30px; text-align: center; border-radius: 10px;">
+                        <div>
+                            <i class="fas fa-store" style="font-size: 4rem; margin-bottom: 20px;"></i>
+                            <h3 style="color: white;">Visita Nuestro Local</h3>
+                            <p id="storeAddressAbout">San Lorenzo 221, Gualeguay<br>Entre Ríos, Argentina</p>
+                            <p style="margin-top: 10px; font-size: 0.9rem;" id="storeHoursAbout">
+                                <i class="fas fa-clock"></i> 9:30 a 12:30 / 17:00 a 21:00
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección Reseñas -->
+    <section class="reviews-section" id="reseñas">
+        <div class="container">
+            <div class="section-title">
+                <h2>Reseñas de Clientes</h2>
+                <p>Lo que nuestros clientes dicen sobre nuestros productos</p>
+            </div>
+            
+            <div class="reviews-container" id="reviewsContainer">
+                <!-- Las reseñas se cargarán aquí automáticamente -->
+                <div class="review-card">
+                    <div class="review-header">
+                        <div class="review-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="review-info">
+                            <h4>Juan Pérez</h4>
+                            <div class="review-date">Hace 1 semana</div>
+                        </div>
+                    </div>
+                    <div class="stars">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p>Excelente calidad y atención. Los mates son artesanales y se nota el trabajo detallado. ¡Muy recomendable!</p>
+                </div>
+                
+                <div class="review-card">
+                    <div class="review-header">
+                        <div class="review-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="review-info">
+                            <h4>María González</h4>
+                            <div class="review-date">Hace 2 semanas</div>
+                        </div>
+                    </div>
+                    <div class="stars">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star-half-alt"></i>
+                    </div>
+                    <p>Compré un kit completo y superó mis expectativas. La bombilla es de acero inoxidable y el mate tiene un diseño único. Volveré a comprar.</p>
+                </div>
+                
+                <div class="review-card">
+                    <div class="review-header">
+                        <div class="review-avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="review-info">
+                            <h4>Carlos Rodríguez</h4>
+                            <div class="review-date">Hace 3 semanas</div>
+                        </div>
+                    </div>
+                    <div class="stars">
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                        <i class="fas fa-star"></i>
+                    </div>
+                    <p>El mejor lugar para comprar mates en Gualeguay. Atención personalizada y productos de primera calidad. 100% recomendado.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sección Contacto -->
+    <section class="contact-section" id="contacto">
+        <div class="container">
+            <div class="section-title">
+                <h2>Contáctanos</h2>
+                <p>¿Tienes preguntas sobre nuestros productos? Escríbenos y te responderemos a la brevedad.</p>
+            </div>
+            
+            <div class="contact-container">
+                <div class="contact-info">
+                    <h3>Información de Contacto</h3>
+                    
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-map-marker-alt"></i>
+                        </div>
+                        <div>
+                            <h4>Dirección</h4>
+                            <p id="contactAddress">San Lorenzo 221<br>Gualeguay, Entre Ríos<br>Argentina</p>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-phone-alt"></i>
+                        </div>
+                        <div>
+                            <h4>Teléfono</h4>
+                            <p id="contactPhone">3444 445991</p>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <div>
+                            <h4>Email</h4>
+                            <p id="contactEmail">Guaymates@gmail.com</p>
+                        </div>
+                    </div>
+                    
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div>
+                            <h4>Horarios de atención</h4>
+                            <p id="contactHours">Lunes a Viernes: 9:30 - 12:30 / 17:00 - 21:00<br>Sábados: 9:30 - 13:00</p>
+                        </div>
+                    </div>
+
+                    <div class="contact-item">
+                        <div class="contact-icon">
+                            <i class="fab fa-whatsapp"></i>
+                        </div>
+                        <div>
+                            <h4>WhatsApp para pedidos</h4>
+                            <p>Envíanos un mensaje directo para realizar pedidos o consultas.</p>
+                            <a href="https://wa.me/5493444445991" target="_blank" class="whatsapp-contact-btn" id="whatsappLink">
+                                <i class="fab fa-whatsapp"></i> Enviar WhatsApp
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="contact-form">
+                    <form id="contactForm">
+                        <input type="text" placeholder="Tu nombre" required id="nameInput">
+                        <input type="email" placeholder="Tu email" required id="emailInput">
+                        <input type="tel" placeholder="Tu teléfono" id="phoneInput">
+                        <select id="subjectInput" required>
+                            <option value="" disabled selected>Selecciona un asunto</option>
+                            <option value="consulta">Consulta general</option>
+                            <option value="pedido">Realizar pedido</option>
+                            <option value="soporte">Soporte post-venta</option>
+                            <option value="visita">Consulta horarios de visita</option>
+                            <option value="otro">Otro</option>
+                        </select>
+                        <textarea placeholder="Tu mensaje" rows="5" required id="messageInput"></textarea>
+                        <button type="submit">Enviar Mensaje</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mapa -->
+    <section class="map-section">
+        <div class="map-container">
+            <div class="map-placeholder">
+                <i class="fas fa-map-marked-alt"></i>
+                <h3>Ubicación del Local</h3>
+                <p id="mapAddress">San Lorenzo 221, Gualeguay, Entre Ríos</p>
+                <p>¡Te esperamos!</p>
+                <button class="map-button" id="openMapsBtn">
+                    <i class="fas fa-directions"></i> Cómo llegar
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3 id="footerStoreName">Mates Guay</h3>
+                    <p id="footerDescription">Tu tienda de mates artesanales en Gualeguay. Calidad, tradición y diseño en cada producto.</p>
+                    <div class="social-icons">
+                        <a href="#" class="social-icon"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                        <a href="https://wa.me/5493444445991" target="_blank" class="social-icon" id="footerWhatsapp"><i class="fab fa-whatsapp"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>Enlaces rápidos</h3>
+                    <div class="footer-links">
+                        <a href="#inicio">Inicio</a>
+                        <a href="#productos">Productos</a>
+                        <a href="#nosotros">Nosotros</a>
+                        <a href="#reseñas">Reseñas</a>
+                        <a href="#contacto">Contacto</a>
+                    </div>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>Información de Contacto</h3>
+                    <div class="footer-links">
+                        <a href="https://maps.google.com/?q=San+Lorenzo+221+Gualeguay+Entre+Ríos" target="_blank" id="footerAddress">
+                            <i class="fas fa-map-marker-alt"></i> San Lorenzo 221, Gualeguay
+                        </a>
+                        <a href="tel:3444445991" id="footerPhone">
+                            <i class="fas fa-phone-alt"></i> 3444 445991
+                        </a>
+                        <a href="mailto:Guaymates@gmail.com" id="footerEmail">
+                            <i class="fas fa-envelope"></i> Guaymates@gmail.com
+                        </a>
+                        <a id="footerHours">
+                            <i class="fas fa-clock"></i> 9:30-12:30 / 17:00-21:00
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>Acceso Dueño</h3>
+                    <p>Acceso exclusivo para el dueño del negocio para gestionar productos y fotos.</p>
+                    <button id="adminFooterBtn" class="admin-btn" style="margin-top: 15px; width: 100%;">
+                        <i class="fas fa-user-cog"></i> Panel de Administración
+                    </button>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; <span id="currentYear">2023</span> <span id="footerStoreNameBottom">Mates Guay</span> - <span id="footerAddressBottom">San Lorenzo 221, Gualeguay, Entre Ríos</span>. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Botón para volver al inicio -->
+    <a href="#" class="back-to-top" id="backToTop">
+        <i class="fas fa-chevron-up"></i>
+    </a>
+
+    <!-- Notificación -->
+    <div class="notification" id="notification">
+        <span id="notificationText"></span>
+    </div>
+
+    <!-- Firebase y App JS -->
+    <script>
+        // ==================== CONFIGURACIÓN INICIAL ====================
+        
+        // Configuración de Firebase
+        const firebaseConfig = {
+            apiKey: "AIzaSyDrc_5A4poyIISX5hhE7l9wopY3aU-ob_k",
+            authDomain: "mates-guay.firebaseapp.com",
+            projectId: "mates-guay",
+            storageBucket: "mates-guay.firebasestorage.app",
+            messagingSenderId: "889316749398",
+            appId: "1:889316749398:web:41492560a33351a29e0bf7",
+            measurementId: "G-9V8BL98PCX"
+        };
+
+        // Inicializar Firebase
+        const app = firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+
+        // Configuración de ImgBB
+        const IMGBB_KEY = "75142174cecf78738bac7cb2044156ea";
+
+        // Variables globales
+        let cart = JSON.parse(localStorage.getItem('matesGuayCart')) || [];
+        let editingProductId = null;
+        let unsubscribeProducts = null;
+        let currentProducts = [];
+        let currentLogoUrl = null;
+        let cameraStream = null;
+        let storeInfo = null;
+
+        // Contraseña del administrador - SOLO EL DUEÑO LA SABE
+        const ADMIN_PASSWORD = "matesguay77";
+
+        // ==================== FUNCIONES DE IMGBBB ====================
+        
+        async function uploadToImgBB(file) {
+            const formData = new FormData();
+            formData.append('image', file);
+            
+            try {
+                // Mostrar barra de progreso
+                const progressBar = document.getElementById('imgbbProgressBar') || document.getElementById('logoImgbbProgressBar');
+                const progressContainer = progressBar?.parentElement?.parentElement;
+                
+                if (progressContainer) {
+                    progressContainer.style.display = 'block';
+                    progressBar.style.width = '30%';
+                }
+                
+                const response = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_KEY}`, {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (progressBar) {
+                    progressBar.style.width = '100%';
+                }
+                
+                const data = await response.json();
+                
+                setTimeout(() => {
+                    if (progressContainer) {
+                        progressContainer.style.display = 'none';
+                        progressBar.style.width = '0%';
+                    }
+                }, 500);
+                
+                if (data.success) {
+                    return data.data.url;
+                } else {
+                    throw new Error(data.error?.message || 'Error al subir la imagen');
+                }
+            } catch (error) {
+                console.error('Error al subir a ImgBB:', error);
+                showNotification('Error al subir imagen. Usa una URL directa.');
+                throw error;
+            }
+        }
+
+        // ==================== FUNCIONES DE FIRESTORE ====================
+        
+        function listenProducts() {
+            if (unsubscribeProducts) unsubscribeProducts();
+            
+            unsubscribeProducts = db.collection("productos")
+                .orderBy("createdAt", "desc")
+                .onSnapshot((snapshot) => {
+                    const products = [];
+                    snapshot.forEach((doc) => {
+                        const product = {
+                            id: doc.id,
+                            ...doc.data()
+                        };
+                        products.push(product);
+                    });
+                    currentProducts = products;
+                    renderProducts(products);
+                    renderAdminProducts(products);
+                    updateStats();
+                }, (error) => {
+                    console.error("Error al cargar productos:", error);
+                    showNotification("Error al cargar productos");
+                });
+        }
+
+        async function saveProduct(productData, productId = null) {
+            try {
+                const productToSave = {
+                    nombre: productData.name,
+                    descripcion: productData.description,
+                    precio: parseFloat(productData.price),
+                    categoria: productData.category,
+                    imagen: productData.image || '',
+                    badge: productData.badge || '',
+                    stock: parseInt(productData.stock) || 0,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                if (productId) {
+                    // Actualizar producto existente
+                    await db.collection("productos").doc(productId).update(productToSave);
+                    showNotification("Producto actualizado correctamente");
+                } else {
+                    // Crear nuevo producto
+                    productToSave.createdAt = firebase.firestore.FieldValue.serverTimestamp();
+                    await db.collection("productos").add(productToSave);
+                    showNotification("Producto agregado correctamente");
+                }
+            } catch (error) {
+                console.error("Error al guardar producto:", error);
+                showNotification("Error al guardar producto");
+                throw error;
+            }
+        }
+
+        async function deleteProduct(productId) {
+            if (!confirm('¿Estás seguro de eliminar este producto?')) return;
+            
+            try {
+                await db.collection("productos").doc(productId).delete();
+                showNotification("Producto eliminado correctamente");
+            } catch (error) {
+                console.error("Error al eliminar producto:", error);
+                showNotification("Error al eliminar producto");
+            }
+        }
+
+        async function saveLogo(logoUrl) {
+            try {
+                await db.collection("configuracion").doc("logo").set({
+                    url: logoUrl,
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                });
+                currentLogoUrl = logoUrl;
+                updateLogo(logoUrl);
+                showNotification("Logo guardado correctamente");
+                
+                // Actualizar vista previa en el panel
+                updateLogoPreview(logoUrl);
+            } catch (error) {
+                console.error("Error al guardar logo:", error);
+                showNotification("Error al guardar logo");
+            }
+        }
+
+        function loadLogo() {
+            db.collection("configuracion").doc("logo")
+                .get()
+                .then((doc) => {
+                    if (doc.exists && doc.data().url) {
+                        const logoUrl = doc.data().url;
+                        currentLogoUrl = logoUrl;
+                        updateLogo(logoUrl);
+                        updateLogoPreview(logoUrl);
+                    }
+                })
+                .catch((error) => {
+                    console.error("Error al cargar logo:", error);
+                });
+        }
+
+        async function loadStoreInfo() {
+            try {
+                const doc = await db.collection("configuracion").doc("storeInfo").get();
+                if (doc.exists) {
+                    storeInfo = doc.data();
+                    updateStoreInfoUI();
+                }
+            } catch (error) {
+                console.error("Error al cargar información de la tienda:", error);
+            }
+        }
+
+        async function saveStoreInfo() {
+            try {
+                const storeData = {
+                    name: document.getElementById('storeName').value || 'Mates Guay',
+                    address: document.getElementById('storeAddress').value || 'San Lorenzo 221, Gualeguay, Entre Ríos',
+                    phone: document.getElementById('storePhone').value || '3444 445991',
+                    whatsapp: document.getElementById('storeWhatsapp').value || '5493444445991',
+                    email: document.getElementById('storeEmail').value || 'Guaymates@gmail.com',
+                    hours: document.getElementById('storeHours').value || '9:30 a 12:30 / 17:00 a 21:00',
+                    description: document.getElementById('storeDescription').value || 'Tu tienda de mates artesanales en Gualeguay',
+                    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+                };
+
+                await db.collection("configuracion").doc("storeInfo").set(storeData);
+                storeInfo = storeData;
+                updateStoreInfoUI();
+                showNotification("Información de la tienda guardada correctamente");
+            } catch (error) {
+                console.error("Error al guardar información de la tienda:", error);
+                showNotification("Error al guardar información");
+            }
+        }
+
+        // ==================== FUNCIONES DE LA INTERFAZ ====================
+        
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notificationText');
+            notificationText.textContent = message;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        function updateLogo(logoUrl) {
+            const logoImg = document.querySelector('.logo-img');
+            const placeholder = logoImg.querySelector('.image-placeholder');
+            const logoIcon = logoImg.querySelector('#logoIcon');
+            
+            if (logoUrl && logoUrl.trim() !== '') {
+                // Crear y configurar la imagen del logo
+                const img = document.createElement('img');
+                img.loading = 'lazy';
+                img.decoding = 'async';
+                img.width = 60;
+                img.height = 60;
+                img.alt = "Logo Mates Guay";
+                
+                // Configurar carga lazy
+                setupLazyImage(img, logoUrl, placeholder);
+                
+                // Si ya existe una imagen, reemplazarla
+                const existingImg = logoImg.querySelector('img');
+                if (existingImg) {
+                    existingImg.remove();
+                }
+                
+                logoImg.appendChild(img);
+                logoIcon.style.display = 'none';
+            } else {
+                // Eliminar imagen si existe
+                const existingImg = logoImg.querySelector('img');
+                if (existingImg) {
+                    existingImg.remove();
+                }
+                
+                // Mostrar ícono por defecto
+                logoIcon.style.display = 'block';
+                if (placeholder) placeholder.style.display = 'none';
+            }
+        }
+
+        function updateLogoPreview(logoUrl) {
+            const currentLogoPreview = document.getElementById('currentLogoPreview');
+            if (!currentLogoPreview) return;
+            
+            if (logoUrl && logoUrl.trim() !== '') {
+                currentLogoPreview.innerHTML = `<img src="${logoUrl}" alt="Logo actual" style="max-width:100%;max-height:100%;object-fit:contain;" onerror="this.style.display='none'; this.parentElement.innerHTML='<i class=\"fas fa-image\" style=\"font-size:3rem;color:#ddd;\"></i>';">`;
+            } else {
+                currentLogoPreview.innerHTML = '<i class="fas fa-image" style="font-size:3rem;color:#ddd;"></i>';
+            }
+        }
+
+        function updateStoreInfoUI() {
+            if (!storeInfo) return;
+            
+            // Actualizar nombre de la tienda
+            if (storeInfo.name) {
+                document.getElementById('storeNameHeader').textContent = storeInfo.name;
+                document.getElementById('storeNameAbout').textContent = storeInfo.name;
+                document.getElementById('footerStoreName').textContent = storeInfo.name;
+                document.getElementById('footerStoreNameBottom').textContent = storeInfo.name;
+                document.title = storeInfo.name;
+            }
+            
+            // Actualizar dirección
+            if (storeInfo.address) {
+                document.getElementById('storeAddressAbout').textContent = storeInfo.address;
+                document.getElementById('contactAddress').textContent = storeInfo.address;
+                document.getElementById('mapAddress').textContent = storeInfo.address;
+                document.getElementById('footerAddress').innerHTML = `<i class="fas fa-map-marker-alt"></i> ${storeInfo.address}`;
+                document.getElementById('footerAddressBottom').textContent = storeInfo.address;
+            }
+            
+            // Actualizar teléfono
+            if (storeInfo.phone) {
+                document.getElementById('contactPhone').textContent = storeInfo.phone;
+                document.getElementById('footerPhone').innerHTML = `<i class="fas fa-phone-alt"></i> ${storeInfo.phone}`;
+            }
+            
+            // Actualizar email
+            if (storeInfo.email) {
+                document.getElementById('contactEmail').textContent = storeInfo.email;
+                document.getElementById('footerEmail').innerHTML = `<i class="fas fa-envelope"></i> ${storeInfo.email}`;
+            }
+            
+            // Actualizar horarios
+            if (storeInfo.hours) {
+                const hoursHtml = `<i class="fas fa-clock"></i> ${storeInfo.hours}`;
+                document.getElementById('storeHoursAbout').innerHTML = hoursHtml;
+                document.getElementById('contactHours').textContent = storeInfo.hours;
+                document.getElementById('footerHours').innerHTML = hoursHtml;
+            }
+            
+            // Actualizar descripción
+            if (storeInfo.description) {
+                document.getElementById('storeDescription').textContent = storeInfo.description;
+                document.getElementById('footerDescription').textContent = storeInfo.description;
+                document.getElementById('heroDescription').textContent = storeInfo.description;
+            }
+            
+            // Actualizar enlaces de WhatsApp
+            if (storeInfo.whatsapp) {
+                const whatsappNumber = storeInfo.whatsapp.replace(/\D/g, '');
+                const whatsappUrl = `https://wa.me/${whatsappNumber}`;
+                
+                // Actualizar todos los enlaces de WhatsApp
+                const whatsappLinks = document.querySelectorAll('[id*="whatsapp"], .whatsapp-contact-btn');
+                whatsappLinks.forEach(link => {
+                    link.href = whatsappUrl;
+                });
+                
+                // Actualizar botón de checkout del carrito
+                document.getElementById('checkoutBtn').onclick = function() {
+                    if (cart.length === 0) {
+                        showNotification('El carrito está vacío');
+                        return;
+                    }
+                    
+                    let message = `Hola ${storeInfo.name || 'Mates Guay'}! Quiero realizar un pedido:\n\n`;
+                    let total = 0;
+                    
+                    cart.forEach(item => {
+                        const itemTotal = item.price * item.quantity;
+                        total += itemTotal;
+                        message += `- ${item.name} x${item.quantity}: $${itemTotal.toFixed(2)}\n`;
+                    });
+                    
+                    message += `\nTotal: $${total.toFixed(2)}\n`;
+                    message += `\nMis datos:\n`;
+                    message += `Nombre: [Por completar]\n`;
+                    message += `Dirección: [Por completar]\n`;
+                    message += `Teléfono: [Por completar]\n`;
+                    
+                    const encodedMessage = encodeURIComponent(message);
+                    window.open(`${whatsappUrl}?text=${encodedMessage}`, '_blank');
+                };
+            }
+        }
+
+        // ==================== FUNCIONES DE LA CÁMARA ====================
+        
+        async function startCamera() {
+            try {
+                const video = document.getElementById('cameraVideo');
+                const startBtn = document.getElementById('startCamera');
+                const takeBtn = document.getElementById('takePhoto');
+                const stopBtn = document.getElementById('stopCamera');
+                
+                // Detener cámara anterior si existe
+                if (cameraStream) {
+                    cameraStream.getTracks().forEach(track => track.stop());
+                }
+                
+                // Acceder a la cámara
+                cameraStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        facingMode: 'environment',
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    }, 
+                    audio: false 
+                });
+                
+                video.srcObject = cameraStream;
+                video.style.display = 'block';
+                startBtn.style.display = 'none';
+                takeBtn.style.display = 'block';
+                stopBtn.style.display = 'block';
+                
+                showNotification('Cámara activada. Apunta al producto y toma la foto.');
+            } catch (error) {
+                console.error('Error al acceder a la cámara:', error);
+                showNotification('No se pudo acceder a la cámara. Asegúrate de permitir el acceso.');
+            }
+        }
+        
+        function stopCamera() {
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(track => track.stop());
+                cameraStream = null;
+            }
+            
+            const video = document.getElementById('cameraVideo');
+            const startBtn = document.getElementById('startCamera');
+            const takeBtn = document.getElementById('takePhoto');
+            const retakeBtn = document.getElementById('retakePhoto');
+            const useBtn = document.getElementById('usePhoto');
+            const stopBtn = document.getElementById('stopCamera');
+            const preview = document.getElementById('cameraPreview');
+            
+            video.style.display = 'none';
+            preview.style.display = 'none';
+            startBtn.style.display = 'block';
+            takeBtn.style.display = 'none';
+            retakeBtn.style.display = 'none';
+            useBtn.style.display = 'none';
+            stopBtn.style.display = 'none';
+        }
+        
+        function takePhoto() {
+            const video = document.getElementById('cameraVideo');
+            const canvas = document.createElement('canvas');
+            const preview = document.getElementById('cameraPreview');
+            const takeBtn = document.getElementById('takePhoto');
+            const retakeBtn = document.getElementById('retakePhoto');
+            const useBtn = document.getElementById('usePhoto');
+            
+            // Configurar canvas
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            
+            // Dibujar el video en el canvas
+            const context = canvas.getContext('2d');
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            // Convertir a data URL para mostrar vista previa
+            const photoData = canvas.toDataURL('image/jpeg');
+            preview.src = photoData;
+            preview.style.display = 'block';
+            
+            // Cambiar botones
+            takeBtn.style.display = 'none';
+            retakeBtn.style.display = 'block';
+            useBtn.style.display = 'block';
+            
+            showNotification('Foto tomada. Puedes volver a tomar o usar esta foto.');
+        }
+        
+        function retakePhoto() {
+            const takeBtn = document.getElementById('takePhoto');
+            const retakeBtn = document.getElementById('retakePhoto');
+            const useBtn = document.getElementById('usePhoto');
+            const preview = document.getElementById('cameraPreview');
+            
+            preview.style.display = 'none';
+            takeBtn.style.display = 'block';
+            retakeBtn.style.display = 'none';
+            useBtn.style.display = 'none';
+            
+            showNotification('Listo para tomar otra foto.');
+        }
+        
+        async function usePhoto() {
+            const canvas = document.createElement('canvas');
+            const video = document.getElementById('cameraVideo');
+            const preview = document.getElementById('cameraPreview');
+            
+            // Configurar canvas con las dimensiones del video
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            const context = canvas.getContext('2d');
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            try {
+                showNotification('Convirtiendo y subiendo foto...');
+                
+                // Convertir canvas a Blob
+                canvas.toBlob(async (blob) => {
+                    try {
+                        // Crear archivo a partir del blob
+                        const file = new File([blob], 'foto-producto.jpg', { type: 'image/jpeg' });
+                        
+                        // Subir a ImgBB
+                        const imageUrl = await uploadToImgBB(file);
+                        
+                        // Actualizar campo de imagen
+                        document.getElementById('productImage').value = imageUrl;
+                        document.getElementById('imgbbUrl').value = imageUrl;
+                        
+                        // Mostrar vista previa
+                        const previewImg = document.getElementById('imgbbPreviewImage');
+                        const previewContainer = document.getElementById('imgbbPreview');
+                        if (previewImg && previewContainer) {
+                            previewImg.src = imageUrl;
+                            previewContainer.style.display = 'block';
+                        }
+                        
+                        updateProductImagePreview(imageUrl);
+                        showNotification('Foto subida correctamente a ImgBB');
+                        
+                        // Apagar cámara
+                        stopCamera();
+                        
+                        // Cambiar a pestaña de archivo
+                        document.querySelector('.upload-tab[data-tab="file"]').click();
+                        
+                    } catch (error) {
+                        console.error('Error al subir foto:', error);
+                        showNotification('Error al subir foto. Intenta de nuevo.');
+                    }
+                }, 'image/jpeg', 0.8);
+                
+            } catch (error) {
+                console.error('Error al procesar foto:', error);
+                showNotification('Error al procesar la foto.');
+            }
+        }
+
+        // FUNCIÓN PARA ESCAPAR HTML
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // FUNCIONES DE LAZY LOADING
+        function setupLazyImage(imgElement, imageUrl, placeholder) {
+            if (!imageUrl) return;
+            
+            imgElement.loading = 'lazy';
+            imgElement.decoding = 'async';
+            imgElement.dataset.src = imageUrl;
+            
+            // Precargar imagen para una transición suave
+            const tempImg = new Image();
+            tempImg.onload = function() {
+                // Cuando la imagen está lista, agregar al elemento real
+                if (imgElement.parentNode) {
+                    imgElement.src = imageUrl;
+                    imgElement.onload = function() {
+                        this.classList.add('loaded');
+                        if (placeholder) placeholder.style.display = 'none';
+                    };
+                    imgElement.onerror = function() {
+                        this.style.display = 'none';
+                        if (placeholder) {
+                            placeholder.style.display = 'flex';
+                            placeholder.innerHTML = '<i class="fas fa-exclamation-triangle" style="color:#ff9800;font-size:2rem;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);"></i>';
+                        }
+                    };
+                }
+            };
+            tempImg.src = imageUrl;
+            
+            // Observar si la imagen entra en el viewport
+            if ('IntersectionObserver' in window) {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            const img = entry.target;
+                            if (img.dataset.src) {
+                                img.src = img.dataset.src;
+                                delete img.dataset.src;
+                            }
+                            observer.unobserve(img);
+                        }
+                    });
+                }, {
+                    rootMargin: '50px 0px',
+                    threshold: 0.1
+                });
+                
+                observer.observe(imgElement);
+            } else {
+                // Fallback para navegadores antiguos
+                imgElement.src = imageUrl;
+            }
+        }
+
+        // FUNCIÓN OPTIMIZADA PARA RENDERIZAR PRODUCTOS
+        function renderProducts(products) {
+            const filter = document.querySelector('.filter-btn.active')?.getAttribute('data-filter') || 'all';
+            const productsGrid = document.getElementById('productsGrid');
+            
+            // Limpiar mensaje de carga
+            const loadingElements = productsGrid.querySelectorAll('.firebase-loading');
+            loadingElements.forEach(el => el.remove());
+            
+            productsGrid.innerHTML = '';
+            
+            if (!products || products.length === 0) {
+                productsGrid.innerHTML = `
+                    <div style="grid-column:1/-1;text-align:center;padding:40px;">
+                        <i class="fas fa-box-open" style="font-size:3rem;color:var(--gray);margin-bottom:20px;"></i>
+                        <h3>No hay productos disponibles</h3>
+                        <p>Pronto agregaremos nuevos productos.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            const filteredProducts = products.filter(product => {
+                if (filter === 'all') return true;
+                return product.categoria === filter;
+            });
+            
+            filteredProducts.forEach(product => {
+                const productCard = document.createElement('div');
+                productCard.className = 'product-card';
+                
+                // Agregar badge si existe
+                if (product.badge && product.badge.trim() !== '') {
+                    const badgeDiv = document.createElement('div');
+                    badgeDiv.className = 'product-badge';
+                    badgeDiv.textContent = product.badge;
+                    productCard.appendChild(badgeDiv);
+                }
+                
+                // Contenedor de imagen
+                const imgContainer = document.createElement('div');
+                imgContainer.className = 'product-img';
+                
+                // Placeholder
+                const placeholder = document.createElement('div');
+                placeholder.className = 'image-placeholder';
+                imgContainer.appendChild(placeholder);
+                
+                // Imagen real con lazy loading
+                if (product.imagen && product.imagen.trim() !== '') {
+                    const img = document.createElement('img');
+                    img.loading = 'lazy';
+                    img.decoding = 'async';
+                    img.width = 280;
+                    img.height = 200;
+                    img.alt = escapeHtml(product.nombre);
+                    img.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;';
+                    
+                    // Configurar carga lazy
+                    setupLazyImage(img, product.imagen, placeholder);
+                    
+                    imgContainer.appendChild(img);
+                } else {
+                    // Si no hay imagen, mostrar ícono
+                    placeholder.style.display = 'none';
+                    const icon = document.createElement('i');
+                    icon.className = 'fas fa-mug-hot';
+                    icon.style.cssText = 'font-size:4rem;color:#ddd;';
+                    imgContainer.appendChild(icon);
+                }
+                
+                // Info del producto
+                const infoDiv = document.createElement('div');
+                infoDiv.className = 'product-info';
+                infoDiv.innerHTML = `
+                    <h3>${escapeHtml(product.nombre)}</h3>
+                    <p>${escapeHtml(product.descripcion || '')}</p>
+                    <div class="product-price">
+                        <span class="price">$${escapeHtml(product.precio.toString())}</span>
+                        <button class="add-to-cart" data-id="${escapeHtml(product.id)}" data-name="${escapeHtml(product.nombre)}" data-price="${escapeHtml(product.precio.toString())}">
+                            <i class="fas fa-cart-plus"></i> Agregar
+                        </button>
+                    </div>
+                `;
+                
+                productCard.appendChild(imgContainer);
+                productCard.appendChild(infoDiv);
+                productsGrid.appendChild(productCard);
+            });
+            
+            // Agregar eventos a los botones de carrito
+            document.querySelectorAll('.add-to-cart').forEach(button => {
+                button.addEventListener('click', addToCart);
+            });
+        }
+
+        function renderAdminProducts(products) {
+            const adminProductsList = document.getElementById('adminProductsList');
+            
+            // Limpiar mensaje de carga
+            const loadingElements = adminProductsList.querySelectorAll('.firebase-loading');
+            loadingElements.forEach(el => el.remove());
+            
+            adminProductsList.innerHTML = '';
+            
+            if (!products || products.length === 0) {
+                adminProductsList.innerHTML = `
+                    <div style="grid-column:1/-1;text-align:center;padding:40px;">
+                        <i class="fas fa-box-open" style="font-size:3rem;color:var(--gray);margin-bottom:20px;"></i>
+                        <h3>No hay productos</h3>
+                        <p>Agrega productos desde la pestaña "Agregar Producto"</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            products.forEach(product => {
+                const productCard = document.createElement('div');
+                productCard.className = 'admin-product-card';
+                productCard.id = `admin-product-${product.id}`;
+                
+                // Contenedor de imagen optimizado
+                const imgContainer = document.createElement('div');
+                imgContainer.className = 'admin-product-img';
+                
+                // Placeholder
+                const placeholder = document.createElement('div');
+                placeholder.className = 'image-placeholder';
+                placeholder.style.borderRadius = 'var(--radius)';
+                imgContainer.appendChild(placeholder);
+                
+                // Imagen real con lazy loading
+                if (product.imagen && product.imagen.trim() !== '') {
+                    const img = document.createElement('img');
+                    img.loading = 'lazy';
+                    img.decoding = 'async';
+                    img.width = 300;
+                    img.height = 150;
+                    img.alt = escapeHtml(product.nombre);
+                    img.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;border-radius:5px;';
+                    
+                    setupLazyImage(img, product.imagen, placeholder);
+                    imgContainer.appendChild(img);
+                } else {
+                    placeholder.style.display = 'none';
+                    const icon = document.createElement('i');
+                    icon.className = 'fas fa-mug-hot';
+                    icon.style.cssText = 'font-size:3rem;color:#ddd;';
+                    imgContainer.appendChild(icon);
+                }
+                
+                productCard.innerHTML = `
+                    <h4>${escapeHtml(product.nombre)}</h4>
+                    ${imgContainer.outerHTML}
+                    <p>Categoría: ${escapeHtml(product.categoria)}</p>
+                    <p>Precio: $${escapeHtml(product.precio.toString())}</p>
+                    <p>Stock: ${escapeHtml(product.stock?.toString() || '0')}</p>
+                    ${product.badge ? `<p>Etiqueta: ${escapeHtml(product.badge)}</p>` : ''}
+                    <p>${escapeHtml(product.descripcion || '')}</p>
+                    <div class="admin-product-actions">
+                        <button class="btn-edit edit-product" data-id="${product.id}">
+                            <i class="fas fa-edit"></i> Editar
+                        </button>
+                        <button class="btn-delete-small delete-product" data-id="${product.id}">
+                            <i class="fas fa-trash"></i> Eliminar
+                        </button>
+                    </div>
+                `;
+                
+                adminProductsList.appendChild(productCard);
+            });
+            
+            // Agregar eventos a los botones
+            document.querySelectorAll('.edit-product').forEach(btn => {
+                btn.addEventListener('click', loadProductForEdit);
+            });
+            
+            document.querySelectorAll('.delete-product').forEach(btn => {
+                btn.addEventListener('click', deleteProductHandler);
+            });
+        }
+
+        function updateStats() {
+            // Esta función se puede usar para mostrar estadísticas si es necesario
+        }
+
+        // ==================== FUNCIONES DEL CARRITO ====================
+        
+        function addToCart(e) {
+            const button = e.currentTarget;
+            const id = button.getAttribute('data-id');
+            const name = button.getAttribute('data-name');
+            const price = parseFloat(button.getAttribute('data-price'));
+            
+            // Buscar si el producto ya existe en el carrito
+            const existingItemIndex = cart.findIndex(item => item.id === id);
+            
+            if (existingItemIndex !== -1) {
+                // Si ya existe, incrementar cantidad
+                cart[existingItemIndex].quantity += 1;
+            } else {
+                // Si no existe, agregar nuevo
+                cart.push({ 
+                    id, 
+                    name, 
+                    price, 
+                    quantity: 1 
+                });
+            }
+            
+            localStorage.setItem('matesGuayCart', JSON.stringify(cart));
+            updateCartCount();
+            updateCartDisplay();
+            showNotification(`${name} añadido al carrito`);
+            
+            // Efecto visual
+            button.innerHTML = '<i class="fas fa-check"></i> Añadido';
+            button.style.backgroundColor = '#1B5E20';
+            setTimeout(() => {
+                button.innerHTML = '<i class="fas fa-cart-plus"></i> Agregar';
+                button.style.backgroundColor = '';
+            }, 1000);
+        }
+
+        function updateCartCount() {
+            const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
+            document.getElementById('cartCount').textContent = totalItems;
+        }
+
+        function updateCartDisplay() {
+            const cartItems = document.getElementById('cartItems');
+            const emptyCartMessage = document.getElementById('emptyCartMessage');
+            const cartTotal = document.getElementById('cartTotal');
+            
+            cartItems.innerHTML = '';
+            
+            if (cart.length === 0) {
+                emptyCartMessage.style.display = 'block';
+                cartTotal.textContent = '$0';
+                return;
+            }
+            
+            emptyCartMessage.style.display = 'none';
+            
+            let total = 0;
+            
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                
+                const cartItem = document.createElement('div');
+                cartItem.className = 'cart-item';
+                
+                // Contenedor de imagen optimizado
+                const imgDiv = document.createElement('div');
+                imgDiv.className = 'cart-item-img';
+                
+                // Placeholder
+                const placeholder = document.createElement('div');
+                placeholder.className = 'image-placeholder';
+                placeholder.style.borderRadius = 'var(--radius)';
+                imgDiv.appendChild(placeholder);
+                
+                // Intentar obtener imagen del producto si está en currentProducts
+                const product = currentProducts.find(p => p.id === item.id);
+                if (product && product.imagen) {
+                    const img = document.createElement('img');
+                    img.loading = 'lazy';
+                    img.decoding = 'async';
+                    img.width = 70;
+                    img.height = 70;
+                    img.alt = escapeHtml(item.name);
+                    img.style.cssText = 'position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;border-radius:var(--radius);';
+                    
+                    setupLazyImage(img, product.imagen, placeholder);
+                    imgDiv.appendChild(img);
+                } else {
+                    placeholder.style.display = 'none';
+                    const icon = document.createElement('i');
+                    icon.className = 'fas fa-mug-hot';
+                    icon.style.cssText = 'position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:2rem;color:#ddd;';
+                    imgDiv.appendChild(icon);
+                }
+                
+                cartItem.innerHTML = `
+                    ${imgDiv.outerHTML}
+                    <div class="cart-item-info">
+                        <h4>${escapeHtml(item.name)}</h4>
+                        <div style="display:flex;justify-content:space-between;margin-top:10px;">
+                            <div><span class="cart-item-price">$${item.price.toFixed(2)}</span> x ${item.quantity}</div>
+                            <div style="font-weight:600;">$${itemTotal.toFixed(2)}</div>
+                        </div>
+                        <div style="display:flex;gap:10px;margin-top:10px;align-items:center;">
+                            <button class="cart-item-decrease" data-id="${item.id}" style="background:#f0f0f0;border:none;width:25px;height:25px;border-radius:3px;cursor:pointer;">-</button>
+                            <span style="display:inline-block;width:30px;text-align:center;font-weight:bold;">${item.quantity}</span>
+                            <button class="cart-item-increase" data-id="${item.id}" style="background:#f0f0f0;border:none;width:25px;height:25px;border-radius:3px;cursor:pointer;">+</button>
+                            <button class="cart-item-remove" data-id="${item.id}" style="background:transparent;border:none;color:#f44336;cursor:pointer;margin-left:auto;">Eliminar</button>
+                        </div>
+                    </div>
+                `;
+                
+                cartItems.appendChild(cartItem);
+            });
+            
+            cartTotal.textContent = `$${total.toFixed(2)}`;
+            
+            // Agregar eventos a los botones del carrito
+            document.querySelectorAll('.cart-item-decrease').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    updateCartQuantity(e.target.dataset.id, -1);
+                });
+            });
+            
+            document.querySelectorAll('.cart-item-increase').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    updateCartQuantity(e.target.dataset.id, 1);
+                });
+            });
+            
+            document.querySelectorAll('.cart-item-remove').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    removeCartItem(e.target.dataset.id);
+                });
+            });
+        }
+
+        function updateCartQuantity(id, change) {
+            const itemIndex = cart.findIndex(item => item.id === id);
+            
+            if (itemIndex !== -1) {
+                cart[itemIndex].quantity += change;
+                
+                if (cart[itemIndex].quantity <= 0) {
+                    cart.splice(itemIndex, 1);
+                }
+                
+                localStorage.setItem('matesGuayCart', JSON.stringify(cart));
+                updateCartCount();
+                updateCartDisplay();
+                
+                // Mostrar notificación solo si se eliminó
+                if (cart[itemIndex] && change === -1) {
+                    showNotification(`Cantidad actualizada: ${cart[itemIndex].quantity}`);
+                }
+            }
+        }
+
+        function removeCartItem(id) {
+            const itemIndex = cart.findIndex(item => item.id === id);
+            if (itemIndex !== -1) {
+                const itemName = cart[itemIndex].name;
+                cart.splice(itemIndex, 1);
+                localStorage.setItem('matesGuayCart', JSON.stringify(cart));
+                updateCartCount();
+                updateCartDisplay();
+                showNotification(`${itemName} eliminado del carrito`);
+            }
+        }
+
+        // ==================== FUNCIONES DEL PANEL ADMIN ====================
+        
+        function loadProductForEdit(e) {
+            const productId = e.currentTarget.dataset.id;
+            const product = currentProducts.find(p => p.id === productId);
+            
+            if (!product) return;
+            
+            // Cambiar a pestaña de agregar producto
+            document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.admin-content').forEach(c => c.classList.remove('active'));
+            
+            document.querySelector('.admin-tab[data-tab="add-product"]').classList.add('active');
+            document.getElementById('add-product-tab').classList.add('active');
+            
+            // Llenar formulario
+            document.getElementById('productName').value = product.nombre;
+            document.getElementById('productDescription').value = product.descripcion;
+            document.getElementById('productPrice').value = product.precio;
+            document.getElementById('productCategory').value = product.categoria;
+            document.getElementById('productImage').value = product.imagen || '';
+            document.getElementById('productBadge').value = product.badge || '';
+            document.getElementById('productStock').value = product.stock || 0;
+            
+            // Actualizar vista previa
+            updateProductImagePreview(product.imagen);
+            
+            // Configurar para edición
+            document.getElementById('formTitle').textContent = 'Editar Producto';
+            document.getElementById('submitProductBtn').innerHTML = '<i class="fas fa-save"></i> Actualizar Producto';
+            document.getElementById('cancelEditBtn').style.display = 'block';
+            
+            editingProductId = productId;
+        }
+
+        function deleteProductHandler(e) {
+            const productId = e.currentTarget.dataset.id;
+            deleteProduct(productId);
+        }
+
+        function updateProductImagePreview(url) {
+            const imagePreview = document.getElementById('imagePreview');
+            if (url && url.trim() !== '') {
+                imagePreview.innerHTML = `<img src="${escapeHtml(url)}" alt="Vista previa" style="max-width:100%;max-height:100%;object-fit:contain;" onerror="this.onerror=null; this.parentElement.innerHTML='<i class=\"fas fa-image\" style=\"font-size:3rem;color:#ddd;\"></i>';">`;
+            } else {
+                imagePreview.innerHTML = '<i class="fas fa-image" style="font-size:3rem;color:#ddd;"></i>';
+            }
+        }
+
+        function resetProductForm() {
+            document.getElementById('addProductForm').reset();
+            document.getElementById('productStock').value = 0;
+            updateProductImagePreview('');
+            document.getElementById('formTitle').textContent = 'Agregar Nuevo Producto';
+            document.getElementById('submitProductBtn').innerHTML = '<i class="fas fa-save"></i> Guardar Producto';
+            document.getElementById('cancelEditBtn').style.display = 'none';
+            editingProductId = null;
+        }
+
+        // ==================== FUNCIONES DE SUBIDA DE ARCHIVOS Y CÁMARA ====================
+        
+        function setupImageUpload() {
+            // Subida para productos
+            const fileInput = document.getElementById('imgbbFileInput');
+            const uploadArea = document.getElementById('fileUploadArea');
+            
+            if (uploadArea && fileInput) {
+                uploadArea.addEventListener('click', () => fileInput.click());
+                
+                fileInput.addEventListener('change', async (e) => {
+                    if (e.target.files.length > 0) {
+                        const file = e.target.files[0];
+                        if (file.size > 10 * 1024 * 1024) {
+                            showNotification('El archivo es demasiado grande. Máximo 10MB');
+                            return;
+                        }
+                        
+                        try {
+                            showNotification('Subiendo imagen a ImgBB...');
+                            const imageUrl = await uploadToImgBB(file);
+                            document.getElementById('productImage').value = imageUrl;
+                            document.getElementById('imgbbUrl').value = imageUrl;
+                            
+                            // Mostrar vista previa
+                            const preview = document.getElementById('imgbbPreview');
+                            const previewImg = document.getElementById('imgbbPreviewImage');
+                            if (preview && previewImg) {
+                                preview.style.display = 'block';
+                                previewImg.src = imageUrl;
+                                previewImg.style.display = 'block';
+                            }
+                            
+                            updateProductImagePreview(imageUrl);
+                            showNotification('Imagen subida correctamente a ImgBB');
+                        } catch (error) {
+                            console.error('Error al subir:', error);
+                            showNotification('Error al subir imagen. Intenta con otra o usa una URL directa.');
+                        }
+                    }
+                });
+            }
+            
+            // Subida para logo
+            const logoFileInput = document.getElementById('logoImgbbFileInput');
+            const logoUploadArea = document.getElementById('logoFileUploadArea');
+            
+            if (logoUploadArea && logoFileInput) {
+                logoUploadArea.addEventListener('click', () => logoFileInput.click());
+                
+                logoFileInput.addEventListener('change', async (e) => {
+                    if (e.target.files.length > 0) {
+                        const file = e.target.files[0];
+                        if (file.size > 10 * 1024 * 1024) {
+                            showNotification('El archivo es demasiado grande. Máximo 10MB');
+                            return;
+                        }
+                        
+                        try {
+                            showNotification('Subiendo logo a ImgBB...');
+                            const imageUrl = await uploadToImgBB(file);
+                            document.getElementById('logoImgbbUrl').value = imageUrl;
+                            
+                            // Mostrar vista previa
+                            const preview = document.getElementById('logoImgbbPreview');
+                            const previewImg = document.getElementById('logoImgbbPreviewImage');
+                            if (preview && previewImg) {
+                                preview.style.display = 'block';
+                                previewImg.src = imageUrl;
+                                previewImg.style.display = 'block';
+                            }
+                            
+                            showNotification('Logo subido correctamente a ImgBB');
+                        } catch (error) {
+                            console.error('Error al subir logo:', error);
+                            showNotification('Error al subir logo. Intenta con otra imagen o usa una URL directa.');
+                        }
+                    }
+                });
+            }
+            
+            // Cargar desde URL para productos
+            const loadImageUrlBtn = document.getElementById('loadImageUrl');
+            if (loadImageUrlBtn) {
+                loadImageUrlBtn.addEventListener('click', function() {
+                    const url = document.getElementById('manualImageUrl')?.value || document.getElementById('productImage')?.value;
+                    if (url && url.trim() !== '') {
+                        document.getElementById('productImage').value = url;
+                        updateProductImagePreview(url);
+                        showNotification('URL cargada correctamente');
+                    } else {
+                        showNotification('Por favor, ingresa una URL válida');
+                    }
+                });
+            }
+            
+            // Cargar desde URL para logo
+            document.getElementById('loadLogoUrl')?.addEventListener('click', function() {
+                const url = document.getElementById('manualLogoUrl').value;
+                if (url && url.trim() !== '') {
+                    document.getElementById('logoImgbbUrl').value = url;
+                    showNotification('URL del logo cargada correctamente');
+                } else {
+                    showNotification('Por favor, ingresa una URL válida');
+                }
+            });
+            
+            // Copiar URLs
+            document.getElementById('copyImgbbUrl')?.addEventListener('click', function() {
+                const urlInput = document.getElementById('imgbbUrl');
+                if (urlInput.value) {
+                    urlInput.select();
+                    document.execCommand('copy');
+                    showNotification('URL copiada al portapapeles');
+                }
+            });
+            
+            document.getElementById('logoCopyImgbbUrl')?.addEventListener('click', function() {
+                const urlInput = document.getElementById('logoImgbbUrl');
+                if (urlInput.value) {
+                    urlInput.select();
+                    document.execCommand('copy');
+                    showNotification('URL copiada al portapapeles');
+                }
+            });
+            
+            // Funciones de la cámara
+            document.getElementById('startCamera')?.addEventListener('click', startCamera);
+            document.getElementById('takePhoto')?.addEventListener('click', takePhoto);
+            document.getElementById('retakePhoto')?.addEventListener('click', retakePhoto);
+            document.getElementById('usePhoto')?.addEventListener('click', usePhoto);
+            document.getElementById('stopCamera')?.addEventListener('click', stopCamera);
+        }
+
+        // ==================== FUNCIONES DE COLORES ====================
+        
+        function setupColorPalettes() {
+            const palettes = {
+                green: {
+                    primary: '#4CAF50',
+                    primaryDark: '#388E3C',
+                    secondary: '#FF9800',
+                    light: '#F5F5F5',
+                    dark: '#333333'
+                },
+                blue: {
+                    primary: '#2196F3',
+                    primaryDark: '#1976D2',
+                    secondary: '#FF9800',
+                    light: '#F5F5F5',
+                    dark: '#333333'
+                },
+                red: {
+                    primary: '#F44336',
+                    primaryDark: '#D32F2F',
+                    secondary: '#FFC107',
+                    light: '#F5F5F5',
+                    dark: '#333333'
+                },
+                purple: {
+                    primary: '#9C27B0',
+                    primaryDark: '#7B1FA2',
+                    secondary: '#00BCD4',
+                    light: '#F5F5F5',
+                    dark: '#333333'
+                },
+                brown: {
+                    primary: '#795548',
+                    primaryDark: '#5D4037',
+                    secondary: '#FF9800',
+                    light: '#F5F5F5',
+                    dark: '#333333'
+                },
+                orange: {
+                    primary: '#FF9800',
+                    primaryDark: '#F57C00',
+                    secondary: '#4CAF50',
+                    light: '#F5F5F5',
+                    dark: '#333333'
+                }
+            };
+
+            // Configurar eventos para las paletas
+            document.querySelectorAll('.color-palette').forEach(palette => {
+                palette.addEventListener('click', function() {
+                    // Remover active de todas las paletas
+                    document.querySelectorAll('.color-palette').forEach(p => {
+                        p.classList.remove('active');
+                    });
+                    // Agregar active a la paleta clickeada
+                    this.classList.add('active');
+                });
+            });
+
+            // Configurar botón de guardar colores
+            document.getElementById('saveColorsBtn').addEventListener('click', function() {
+                const activePalette = document.querySelector('.color-palette.active');
+                if (!activePalette) {
+                    showNotification('Por favor selecciona una paleta de colores');
+                    return;
+                }
+
+                const paletteName = activePalette.dataset.palette;
+                const colors = palettes[paletteName];
+
+                if (!colors) {
+                    showNotification('Error al cargar la paleta de colores');
+                    return;
+                }
+
+                // Aplicar colores
+                applyColors(colors);
+                
+                // Guardar en localStorage
+                localStorage.setItem('matesGuayColors', JSON.stringify(colors));
+                
+                showNotification(`Colores "${paletteName}" aplicados correctamente`);
+            });
+
+            // Cargar colores guardados al iniciar
+            loadSavedColors();
+        }
+
+        function applyColors(colors) {
+            // Aplicar a las variables CSS
+            document.documentElement.style.setProperty('--primary', colors.primary);
+            document.documentElement.style.setProperty('--primary-dark', colors.primaryDark);
+            document.documentElement.style.setProperty('--secondary', colors.secondary);
+            document.documentElement.style.setProperty('--light', colors.light);
+            document.documentElement.style.setProperty('--dark', colors.dark);
+        }
+
+        function loadSavedColors() {
+            const savedColors = localStorage.getItem('matesGuayColors');
+            if (savedColors) {
+                try {
+                    const colors = JSON.parse(savedColors);
+                    applyColors(colors);
+                    
+                    // Determinar qué paleta corresponde a los colores guardados
+                    const palettes = document.querySelectorAll('.color-palette');
+                    let foundPalette = null;
+                    
+                    palettes.forEach(palette => {
+                        const paletteName = palette.dataset.palette;
+                        const expectedColors = getPaletteColors(paletteName);
+                        
+                        if (expectedColors && 
+                            expectedColors.primary === colors.primary &&
+                            expectedColors.primaryDark === colors.primaryDark) {
+                            foundPalette = palette;
+                        }
+                    });
+                    
+                    if (foundPalette) {
+                        document.querySelectorAll('.color-palette').forEach(p => p.classList.remove('active'));
+                        foundPalette.classList.add('active');
+                    }
+                } catch (error) {
+                    console.error('Error al cargar colores guardados:', error);
+                }
+            }
+        }
+
+        function getPaletteColors(paletteName) {
+            const palettes = {
+                green: {
+                    primary: '#4CAF50',
+                    primaryDark: '#388E3C',
+                    secondary: '#FF9800',
+                    light: '#F5F5F5',
+                    dark: '#333333'
+                },
+                blue: {
+                    primary: '#2196F3',
+                    primaryDark: '#1976D2',
+                    secondary: '#FF9800',
+                    light: '#F5F5F5',
+                    dark: '#333333'
+                },
+                red: {
+                    primary: '#F44336',
+                    primaryDark: '#D32F2F',
+                    secondary: '#FFC107',
+                    light: '#F5F5F5',
+                    dark: '#333333'
+                },
+                purple: {
+                    primary: '#9C27B0',
+                    primaryDark: '#7B1FA2',
+                    secondary: '#00BCD4',
+                    light: '#F5F5F5',
+                    dark: '#333333'
+                },
+                brown: {
+                    primary: '#795548',
+                    primaryDark: '#5D4037',
+                    secondary: '#FF9800',
+                    light: '#F5F5F5',
+                    dark: '#333333'
+                },
+                orange: {
+                    primary: '#FF9800',
+                    primaryDark: '#F57C00',
+                    secondary: '#4CAF50',
+                    light: '#F5F5F5',
+                    dark: '#333333'
+                }
+            };
+            
+            return palettes[paletteName];
+        }
+
+        // ==================== INICIALIZACIÓN ====================
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Inicializar Firebase y escuchar datos
+            listenProducts();
+            loadLogo();
+            loadStoreInfo();
+            
+            // Configurar eventos
+            setupEventListeners();
+            setupImageUpload();
+            setupColorPalettes();
+            
+            // Inicializar carrito
+            updateCartCount();
+            updateCartDisplay();
+            
+            // Actualizar año
+            document.getElementById('currentYear').textContent = new Date().getFullYear();
+            
+            // Configurar efecto de scroll en header
+            window.addEventListener('scroll', function() {
+                const header = document.querySelector('header');
+                const backToTop = document.getElementById('backToTop');
+                
+                // Header scroll effect
+                if (window.scrollY > 100) {
+                    header.classList.add('scrolled');
+                } else {
+                    header.classList.remove('scrolled');
+                }
+                
+                // Back to top button
+                if (window.scrollY > 300) {
+                    backToTop.classList.add('visible');
+                } else {
+                    backToTop.classList.remove('visible');
+                }
+            });
+            
+            // Inicializar lazy loading para imágenes existentes
+            setTimeout(() => {
+                const lazyImages = document.querySelectorAll('img[loading="lazy"]');
+                if ('IntersectionObserver' in window) {
+                    const observer = new IntersectionObserver((entries) => {
+                        entries.forEach(entry => {
+                            if (entry.isIntersecting) {
+                                const img = entry.target;
+                                if (img.dataset.src) {
+                                    img.src = img.dataset.src;
+                                    delete img.dataset.src;
+                                }
+                                observer.unobserve(img);
+                            }
+                        });
+                    }, {
+                        rootMargin: '50px 0px',
+                        threshold: 0.1
+                    });
+                    
+                    lazyImages.forEach(img => observer.observe(img));
+                }
+            }, 500);
+        });
+
+        function setupEventListeners() {
+            // Panel de administración - CON CONTRASEÑA "matesguay77"
+            document.getElementById('adminAccessBtn').addEventListener('click', () => {
+                // Primero limpiar el campo de contraseña
+                document.getElementById('adminPassword').value = '';
+                // Mostrar el overlay de login
+                document.getElementById('adminLoginOverlay').classList.add('active');
+            });
+            
+            document.getElementById('adminFooterBtn').addEventListener('click', () => {
+                // Primero limpiar el campo de contraseña
+                document.getElementById('adminPassword').value = '';
+                // Mostrar el overlay de login
+                document.getElementById('adminLoginOverlay').classList.add('active');
+            });
+            
+            document.getElementById('adminLoginBtn').addEventListener('click', () => {
+                const password = document.getElementById('adminPassword').value;
+                
+                if (password === ADMIN_PASSWORD) {
+                    document.getElementById('adminLoginOverlay').classList.remove('active');
+                    document.getElementById('adminPanel').classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                    showNotification('Acceso concedido');
+                    // Limpiar la contraseña después de acceder
+                    document.getElementById('adminPassword').value = '';
+                } else {
+                    showNotification('Contraseña incorrecta');
+                    // Limpiar el campo de contraseña en caso de error
+                    document.getElementById('adminPassword').value = '';
+                }
+            });
+            
+            document.getElementById('closeAdmin').addEventListener('click', () => {
+                document.getElementById('adminPanel').classList.remove('active');
+                document.body.style.overflow = 'auto';
+                resetProductForm();
+                // Detener cámara si está activa
+                stopCamera();
+            });
+            
+            // Tabs del panel
+            document.querySelectorAll('.admin-tab').forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabId = tab.dataset.tab;
+                    document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.admin-content').forEach(c => c.classList.remove('active'));
+                    
+                    tab.classList.add('active');
+                    document.getElementById(`${tabId}-tab`).classList.add('active');
+                    
+                    // Si es la pestaña de logo, cargar el logo actual
+                    if (tabId === 'logo') {
+                        updateLogoPreview(currentLogoUrl);
+                    }
+                    
+                    // Si es la pestaña de información de tienda, cargar datos
+                    if (tabId === 'store-info' && storeInfo) {
+                        document.getElementById('storeName').value = storeInfo.name || '';
+                        document.getElementById('storeAddress').value = storeInfo.address || '';
+                        document.getElementById('storePhone').value = storeInfo.phone || '';
+                        document.getElementById('storeWhatsapp').value = storeInfo.whatsapp || '';
+                        document.getElementById('storeEmail').value = storeInfo.email || '';
+                        document.getElementById('storeHours').value = storeInfo.hours || '';
+                        document.getElementById('storeDescription').value = storeInfo.description || '';
+                    }
+                    
+                    // Detener cámara si cambiamos de pestaña y la cámara está activa
+                    if (cameraStream) {
+                        stopCamera();
+                    }
+                });
+            });
+            
+            // Formulario de producto
+            document.getElementById('addProductForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const productData = {
+                    name: document.getElementById('productName').value,
+                    description: document.getElementById('productDescription').value,
+                    price: document.getElementById('productPrice').value,
+                    category: document.getElementById('productCategory').value,
+                    image: document.getElementById('productImage').value,
+                    badge: document.getElementById('productBadge').value,
+                    stock: document.getElementById('productStock').value
+                };
+                
+                try {
+                    await saveProduct(productData, editingProductId);
+                    resetProductForm();
+                    
+                    // Volver a la pestaña de productos
+                    document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.admin-content').forEach(c => c.classList.remove('active'));
+                    document.querySelector('.admin-tab[data-tab="products"]').classList.add('active');
+                    document.getElementById('products-tab').classList.add('active');
+                } catch (error) {
+                    console.error('Error en formulario:', error);
+                }
+            });
+            
+            // Botón cancelar edición
+            document.getElementById('cancelEditBtn').addEventListener('click', resetProductForm);
+            
+            // Logo
+            document.getElementById('saveLogoBtn').addEventListener('click', async () => {
+                const logoUrl = document.getElementById('logoImgbbUrl').value;
+                if (logoUrl && logoUrl.trim() !== '') {
+                    await saveLogo(logoUrl);
+                } else {
+                    showNotification('Primero sube un logo o introduce una URL');
+                }
+            });
+            
+            document.getElementById('removeLogoBtn').addEventListener('click', async () => {
+                if (confirm('¿Eliminar el logo actual y usar el ícono por defecto?')) {
+                    await saveLogo('');
+                    showNotification('Logo eliminado');
+                }
+            });
+            
+            // Información de la tienda
+            document.getElementById('saveStoreInfo').addEventListener('click', saveStoreInfo);
+            
+            // Carrito
+            document.getElementById('cartBtn').addEventListener('click', () => {
+                document.getElementById('cartModal').classList.add('active');
+                document.getElementById('cartOverlay').classList.add('active');
+                document.body.style.overflow = 'hidden';
+            });
+            
+            document.getElementById('closeCart').addEventListener('click', () => {
+                document.getElementById('cartModal').classList.remove('active');
+                document.getElementById('cartOverlay').classList.remove('active');
+                document.body.style.overflow = 'auto';
+            });
+            
+            document.getElementById('cartOverlay').addEventListener('click', () => {
+                document.getElementById('cartModal').classList.remove('active');
+                document.getElementById('cartOverlay').classList.remove('active');
+                document.body.style.overflow = 'auto';
+            });
+            
+            // Filtros de productos
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    renderProducts(currentProducts);
+                });
+            });
+            
+            // Menú hamburguesa
+            document.getElementById('hamburger').addEventListener('click', () => {
+                document.getElementById('navLinks').classList.toggle('active');
+            });
+            
+            // Cerrar menú al hacer clic en un enlace
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.addEventListener('click', () => {
+                    document.getElementById('navLinks').classList.remove('active');
+                });
+            });
+            
+            // Tabs de subida de imágenes
+            document.querySelectorAll('.upload-tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabName = this.dataset.tab;
+                    const container = this.closest('.imgbb-uploader');
+                    
+                    // Detener cámara si está activa y cambiamos de pestaña
+                    if (cameraStream && tabName !== 'camera') {
+                        stopCamera();
+                    }
+                    
+                    // Desactivar todas las pestañas
+                    container.querySelectorAll('.upload-tab').forEach(t => {
+                        t.classList.remove('active');
+                    });
+                    
+                    // Desactivar todos los contenidos
+                    container.querySelectorAll('.upload-tab-content').forEach(c => {
+                        c.classList.remove('active');
+                    });
+                    
+                    // Activar la pestaña seleccionada
+                    this.classList.add('active');
+                    
+                    // Activar el contenido correspondiente
+                    const contentId = tabName + '-tab';
+                    container.querySelector('#' + contentId).classList.add('active');
+                });
+            });
+            
+            // Botón "Cómo llegar"
+            document.getElementById('openMapsBtn').addEventListener('click', function() {
+                const address = document.getElementById('mapAddress').textContent;
+                const encodedAddress = encodeURIComponent(address);
+                const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodedAddress}`;
+                window.open(googleMapsUrl, '_blank');
+            });
+            
+            // Botón "Volver arriba"
+            document.getElementById('backToTop').addEventListener('click', function(e) {
+                e.preventDefault();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+            
+            // Formulario de contacto
+            document.getElementById('contactForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const name = document.getElementById('nameInput').value;
+                const email = document.getElementById('emailInput').value;
+                const phone = document.getElementById('phoneInput').value;
+                const subject = document.getElementById('subjectInput').value;
+                const message = document.getElementById('messageInput').value;
+                
+                const whatsappMessage = `Hola! Mi nombre es ${name}. ${message}\n\nEmail: ${email}\nTeléfono: ${phone}\nAsunto: ${subject}`;
+                const encodedMessage = encodeURIComponent(whatsappMessage);
+                
+                // Usar el número de WhatsApp de la tienda
+                const whatsappUrl = `https://wa.me/5493444445991?text=${encodedMessage}`;
+                
+                window.open(whatsappUrl, '_blank');
+                showNotification('Redirigiendo a WhatsApp...');
+                
+                // Limpiar formulario
+                this.reset();
+            });
+            
+            // Cerrar menú al hacer clic fuera de él
+            document.addEventListener('click', function(e) {
+                const navLinks = document.getElementById('navLinks');
+                const hamburger = document.getElementById('hamburger');
+                
+                if (navLinks.classList.contains('active') && 
+                    !navLinks.contains(e.target) && 
+                    !hamburger.contains(e.target)) {
+                    navLinks.classList.remove('active');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
